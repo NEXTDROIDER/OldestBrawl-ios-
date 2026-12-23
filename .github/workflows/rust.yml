@@ -10,9 +10,13 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Check and test (stable)
-    runs-on: ubuntu-latest
+  build:
+    name: ${{ matrix.os }} / stable
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
