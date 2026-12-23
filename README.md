@@ -5,7 +5,7 @@ Rust-first server targeting **Brawl Stars v1.1714 (iOS)**, with an embedded Java
 ## Architecture
 
 - **Rust** owns TCP networking, packet framing, encryption, game messages, player state, configuration and server runtime.
-- **Embedded JavaScript** runs through the Boa engine compiled into the Rust executable. No Node.js, npm or external JS runtime is required.
+- **Embedded JavaScript** runs through the Boa engine compiled into the Rust executables. No Node.js, npm or external JS runtime is required.
 - **JSON** is used for configuration, player profiles and structured data.
 
 ## Build and run
@@ -15,31 +15,29 @@ Requires only the stable Rust toolchain.
 ```sh
 cargo check --all-targets
 cargo test --all-targets
+cargo build --release
 cargo run --release
 ```
 
-## JavaScript runner
+## Standalone JavaScript runner
 
-Execute a JS file in the embedded Boa runtime:
-
-```sh
-cargo run -- js scripts/example.js
-```
-
-The runner exposes `globalThis.inputText`. When an input file is supplied, its UTF-8 contents are available there:
+Cargo builds a separate executable named `oldestbrawl-js` (on Windows: `oldestbrawl-js.exe`).
 
 ```sh
-cargo run -- js scripts/csv.js players.csv
-cargo run -- js scripts/csv.js players.csv players.json
+cargo run --bin oldestbrawl-js -- scripts/example.js
+cargo run --bin oldestbrawl-js -- scripts/csv.js players.csv
+cargo run --bin oldestbrawl-js -- scripts/csv.js players.csv players.json
 ```
 
-CSV shortcut:
+The runner exposes the input file as `globalThis.inputText`. The final JavaScript expression is printed to stdout or written to the optional output file.
+
+CSV shortcut in the server executable:
 
 ```sh
 cargo run -- csv-to-json players.csv players.json
 ```
 
-Node.js is not required. The embedded engine is built into the application by Cargo.
+Node.js is not required. The JavaScript engine is built into the application by Cargo.
 
 ## CI
 
