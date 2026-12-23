@@ -1,4 +1,6 @@
 {
-	"Address": "0.0.0.0",
-	"Port": 9339
+  "Address": "0.0.0.0",
+  "Port": 9339,
+  "Maintenance": false,
+  "MaintenanceMessage": "Server is temporarily unavailable for maintenance."
 }
