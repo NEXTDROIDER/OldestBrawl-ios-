@@ -1,13 +1,36 @@
-# obedbrawl
-A Brawl Stars v1.1714 server (iOS)
-## How to play?
-- Install pycryptodome module from pip
-- Note: you CAN'T use Sroyzi Brawl's IPA for obedbrawl 
-- Then you must patch "Brawl Stars" library in the .IPA file. Find "game.brawlstarsgame.com" and replace it with your ip (don't change length, set unused bytes to 00) in any Hex editor (i prefer HxD)
+# OldestBrawl
 
-## Disclaimer
-This server is not made for production environment! However, you can use forks such as [ObiadBrawl](https://github.com/Super-brawl-team/Obiad-Brawl)
+A server project targeting **Brawl Stars v1.1714 (iOS)**.
 
-### Credits
+## Rust implementation
+
+The Rust migration is being developed in the repository root.
+
+Requirements:
+- Rust stable toolchain
+- Cargo
+
+Build and test:
+
+```sh
+cargo check --all-targets
+cargo test --all-targets
+cargo run --release
+```
+
+The server reads `Settings.json` and listens on TCP port `9339` by default.
+
+## Migration status
+
+The current Rust code contains the Tokio TCP server foundation, the 7-byte message header, stateful RC4 stream handling, and binary reader/writer primitives.
+
+**This is not yet a complete playable replacement.** The exact v1.1714 login flow and `OwnHomeData` response still need to be ported and verified against the iOS client. The legacy Python files are temporarily retained while protocol parity is implemented.
+
+See [rust/README.md](rust/README.md) for the detailed checklist.
+
+## Original project credits
+
 - [GL.Servers.Logs](https://github.com/kitenokgene/GL.Servers)
 - [PyRoyale](https://github.com/zzvertigo/pyroyale)
+
+The original Python implementation is preserved in the `backup/python-v1.1714` branch.
