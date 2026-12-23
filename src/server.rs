@@ -22,6 +22,12 @@ pub async fn run(settings: Settings) -> Result<()> {
 
     loop {
         let (stream, peer) = listener.accept().await?;
+        if settings.maintenance {
+            warn!(%peer, message = %settings.maintenance_message,
+                "Connection rejected: maintenance mode is enabled");
+            drop(stream);
+            continue;
+        }
         info!(%peer, "Client connected");
         tokio::spawn(async move {
             if let Err(error) = handle_client(stream).await {
