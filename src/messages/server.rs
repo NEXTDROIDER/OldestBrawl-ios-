@@ -58,6 +58,32 @@ pub fn own_home_data() -> Result<OutgoingPacket> {
     Ok(OutgoingPacket { id: 24101, version: 0, payload })
 }
 
+
+/// v1.1714 LoginFailedMessage used for a maintenance break (error code 10).
+/// Field order follows the v1.1714 LoginFailedMessage encoder.
+pub fn maintenance_failed(message: &str) -> OutgoingPacket {
+    let mut w = Writer::new();
+    w.u32(10);                    // MAINTENANCE
+    w.string(Some(""));            // fingerprint data (not needed for maintenance)
+    w.string(None);                // server host
+    w.string(None);                // game assets URL
+    w.string(Some("https://github.com/NEXTDROIDER/OldestBrawl-ios-"));
+    w.string(Some(message));
+    w.u32(0);                      // maintenance time
+    w.u8(0);                       // show support page
+    w.string(None);
+    w.string(None);
+    w.u32(0);
+    w.u32(3);
+    w.string(None);
+    w.string(None);
+    w.u32(0);
+    w.u32(0);
+    w.u8(0);
+    w.u8(0);
+    OutgoingPacket { id: 20103, version: 0, payload: w.into_inner() }
+}
+
 pub fn keep_alive_ok() -> OutgoingPacket {
     OutgoingPacket { id: 20108, version: 0, payload: Vec::new() }
 }
