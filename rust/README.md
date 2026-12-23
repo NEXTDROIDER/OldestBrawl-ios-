@@ -24,7 +24,10 @@ The server reads `Settings.json` from the working directory and defaults to TCP 
 - [x] Binary reader/writer primitives
 - [x] Port legacy v1.1714 LoginOk response (login fields remain unparsed, as in original)
 - [x] Port exact static OwnHomeData payload
-- [ ] Persistent player/device state
+- [x] Per-player JSON profiles (one file per account ID, atomic replacement)
+- [x] Extended ByteStream primitives (bool, signed values, RR varint, bounded strings)
+- [ ] LoginMessage field mapping (requires a verified v1.1714 packet capture; legacy Python decode() is empty)
+- [ ] Persistent device/session state
 - [x] Unit tests for LoginOk, OwnHomeData and KeepAlive response packet metadata\n- [ ] Protocol integration tests against captured client traffic
 
 Do not treat this initial migration layer as a working replacement server yet. The Python implementation remains available on the backup branch and in the working tree until parity is verified.
