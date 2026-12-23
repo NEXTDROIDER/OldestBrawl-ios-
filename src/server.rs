@@ -9,7 +9,7 @@ use crate::{
     config::Settings,
     crypto::rc4::Rc4,
     protocol::{PacketHeader, HEADER_SIZE, MAX_PACKET_SIZE},
-    messages::server::{login_ok, own_home_data, keep_alive_ok, OutgoingPacket},
+    messages::server::{login_ok, own_home_data, keep_alive_ok, maintenance_failed, OutgoingPacket},
 };
 
 const RC4_KEY: &[u8] = b"fhsd6f86f67rt8fw78fw789we78r9789wer6renonce";
@@ -22,15 +22,11 @@ pub async fn run(settings: Settings) -> Result<()> {
 
     loop {
         let (stream, peer) = listener.accept().await?;
-        if settings.maintenance {
-            warn!(%peer, message = %settings.maintenance_message,
-                "Connection rejected: maintenance mode is enabled");
-            drop(stream);
-            continue;
-        }
         info!(%peer, "Client connected");
+        let maintenance = settings.maintenance;
+        let maintenance_message = settings.maintenance_message.clone();
         tokio::spawn(async move {
-            if let Err(error) = handle_client(stream).await {
+            if let Err(error) = handle_client(stream, maintenance, maintenance_message).await {
                 debug!(%peer, %error, "Client session ended");
             }
             info!(%peer, "Client disconnected");
@@ -38,7 +34,7 @@ pub async fn run(settings: Settings) -> Result<()> {
     }
 }
 
-async fn handle_client(mut stream: TcpStream) -> Result<()> {
+async fn handle_client(mut stream: TcpStream, maintenance: bool, maintenance_message: String) -> Result<()> {
     let mut inbound = Rc4::new(RC4_KEY);
     let mut outbound = Rc4::new(RC4_KEY);
 
@@ -65,6 +61,12 @@ async fn handle_client(mut stream: TcpStream) -> Result<()> {
 
         match header.id {
             10101 => {
+                if maintenance {
+                    warn!(message = %maintenance_message, "Sending v1.1714 maintenance response");
+                    send_outgoing(&mut stream, &mut outbound,
+                        maintenance_failed(&maintenance_message)).await?;
+                    return Ok(());
+                }
                 // The legacy v1.1714 handler does not decode login fields yet.
                 // Preserve its response order and exact static payloads.
                 warn!("Login received; using the legacy v1.1714 bootstrap response");
