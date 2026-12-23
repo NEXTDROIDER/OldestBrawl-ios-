@@ -14,7 +14,7 @@ cargo test
 cargo run --release
 ```
 
-The server reads `Settings.json` from the working directory and defaults to TCP port 9339.
+The server reads `Settings.json` from the working directory and defaults to TCP port 9339. Player profiles are stored locally under `data/players/`, one JSON file per account ID; this directory is excluded from Git.
 
 ## Migration status
 
