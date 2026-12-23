@@ -22,9 +22,9 @@ The server reads `Settings.json` from the working directory and defaults to TCP 
 - [x] 7-byte packet header parsing (2-byte ID, 3-byte payload length, 2-byte version)
 - [x] Stateful RC4 stream implementation
 - [x] Binary reader/writer primitives
-- [ ] Exact v1.1714 Login decode and response
-- [ ] Port OwnHomeData payload and data model
+- [x] Port legacy v1.1714 LoginOk response (login fields remain unparsed, as in original)
+- [x] Port exact static OwnHomeData payload
 - [ ] Persistent player/device state
-- [ ] Protocol integration tests against captured client traffic
+- [x] Unit tests for LoginOk, OwnHomeData and KeepAlive response packet metadata\n- [ ] Protocol integration tests against captured client traffic
 
 Do not treat this initial migration layer as a working replacement server yet. The Python implementation remains available on the backup branch and in the working tree until parity is verified.
