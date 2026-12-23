@@ -1,4 +1,5 @@
 mod config;
+mod messages;
 mod crypto;
 mod protocol;
 mod server;
