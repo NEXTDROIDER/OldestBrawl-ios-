@@ -10,6 +10,11 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android-client.yml"
+
+concurrency:
+  group: android-client-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-22.04
