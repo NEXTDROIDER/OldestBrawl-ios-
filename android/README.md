@@ -1,15 +1,37 @@
 # OldestBrawl Android
-Standalone Android Studio project; the Rust server at repository root is untouched.
 
-## Included
-- Kotlin + Jetpack Compose app shell
-- Supplied Kotlin protocol foundation as a separate `:protocol` module
-- Android Storage Access Framework folder picker
-- Resource catalog: SCW, SC, PVR, CSV, PNG/JPEG/WebP, WAV/M4A, fonts and shaders
-- Image preview and SCW/SC3D signature/header inspection
-- Placeholder server page; no automatic network connection or login
+Android client bootstrap for the Brawl Stars 1.1714 resource set.
+
+## First launch
+
+1. Install and open the Android app.
+2. Choose the original IPA in Android's system file picker.
+3. The importer reads `Payload/Brawl Stars.app/res/` directly from the ZIP stream and copies it to app-private `filesDir/game/`.
+4. It stages the extraction before replacing the active resources. The IPA is not uploaded or retained.
+5. Later launches do not ask for the IPA again. Use **Импортировать IPA заново** only to replace the resource set.
+
+The importer rejects path traversal, limits archive entries and extracted sizes, and restores the previous resource directory if installation fails.
+
+## Implementation status
+
+- [x] First-run IPA picker
+- [x] Streaming ZIP extraction of the complete `Payload/Brawl Stars.app/res/` tree
+- [x] Private app storage, progress, retry and re-import
+- [x] Safe path checks and bounded extraction
+- [x] Existing Kotlin protocol module remains included
+- [ ] SCW/SC3D mesh, skeleton and animation decoder
+- [ ] PVR texture decoder / GPU upload path
+- [ ] Audio, font and shader integration
+- [ ] Scene renderer, menus, input and gameplay loop
+- [ ] Rust server handshake, encryption and packet handlers
+
+This is an importer-enabled Android client foundation, not yet a playable game. Original IPA resources are supplied locally and are not committed to this repository.
 
 ## Build
-Open this `android/` folder in Android Studio with JDK 17 and Android SDK 35, then run the app. CLI: `cd android && gradle :app:assembleDebug`.
 
-The IPA contents are not copied into this repository. Select a resource folder on the device. This bootstrap inventories files but does not yet decode SCW mesh/skeleton/animation chunks or PVR texture payloads into a 3D scene. The exact v1.1714 protocol/cipher setup also remains unverified; the UI does not connect automatically.
+Open `android/` in Android Studio with JDK 17 and Android SDK 35, or run:
+
+```sh
+cd android
+gradle :app:assembleDebug
+```
