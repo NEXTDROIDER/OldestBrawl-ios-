@@ -1,7 +1,11 @@
 'use strict';
 
-// Runs inside the embedded Boa engine. Rust supplies the CSV contents as inputText.
-// The script returns JSON text; it does not need Node.js or filesystem APIs.
+// Runs inside the embedded Boa engine. Rust supplies CSV contents as inputText.
+
+function normalizeHeader(value, index) {
+  const header = value.trim();
+  return header || 'column_' + (index + 1);
+}
 
 function parseCsv(source) {
   source = source.replace(/^\uFEFF/, '');
@@ -31,7 +35,7 @@ function parseCsv(source) {
   if (field.length || row.length) { row.push(field); rows.push(row); }
   if (!rows.length) return [];
 
-  const headers = rows.shift().map((v, i) => v.trim() || 'column_' + (i + 1));
+  const headers = rows.shift().map(normalizeHeader);
   const seen = new Set();
   for (const header of headers) {
     if (seen.has(header)) throw new Error('Duplicate CSV header: ' + header);
