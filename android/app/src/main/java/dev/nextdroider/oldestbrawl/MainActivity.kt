@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,8 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import dev.nextdroider.oldestbrawl.protocol.Packet
+import dev.nextdroider.oldestbrawl.protocol.PacketClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -53,6 +57,13 @@ private fun OldestBrawlApp() {
     var filter by remember { mutableStateOf("Все") }
     var selected by remember { mutableStateOf<GameResource?>(null) }
     var page by remember { mutableStateOf("home") }
+    var host by remember { mutableStateOf("127.0.0.1") }
+    var port by remember { mutableStateOf("9339") }
+    var networkStatus by remember { mutableStateOf("Отключено") }
+    var lastPacket by remember { mutableStateOf("Пакеты не получены") }
+    var packetClient by remember { mutableStateOf<PacketClient?>(null) }
+
+    DisposableEffect(Unit) { onDispose { packetClient?.close() } }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null && !busy) {
@@ -122,7 +133,7 @@ private fun OldestBrawlApp() {
                                 StatusLine("Ресурсы", if (imported) "${resources.size} файлов" else "не установлены")
                                 StatusLine("Локальное хранилище", "filesDir/game")
                                 StatusLine("Рендерер SC3D", "не реализован")
-                                StatusLine("Сервер", "не подключён")
+                                StatusLine("Сервер", networkStatus)
                             }
                         }
                     }
@@ -155,10 +166,48 @@ private fun OldestBrawlApp() {
                     else -> {
                         Text("Сервер", style = MaterialTheme.typography.headlineMedium)
                         Card(colors = CardDefaults.cardColors(containerColor = panel)) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("TCP-клиент подготовлен в модуле protocol.")
-                                Text("Формат handshake, ключи и последовательность входа для версии 1.1714 пока не подтверждены. Автоматическое соединение отключено.", color = Color.LightGray)
-                                Text("Статус: offline", color = green)
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text("Подключение к OldestBrawl Rust server", fontWeight = FontWeight.Bold)
+                                OutlinedTextField(value = host, onValueChange = { host = it }, label = { Text("IP / hostname") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                                OutlinedTextField(value = port, onValueChange = { port = it.filter(Char::isDigit).take(5) }, label = { Text("TCP port") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.fillMaxWidth())
+                                Button(onClick = {
+                                    packetClient?.close()
+                                    val client = PacketClient()
+                                    packetClient = client
+                                    networkStatus = "Подключение…"
+                                    lastPacket = "Ожидание ответа сервера"
+                                    try {
+                                        client.connect(host.trim(), port.toInt(), object : PacketClient.Listener {
+                                            override fun onConnected() {
+                                                scope.launch(Dispatchers.Main) {
+                                                    networkStatus = "TCP подключён • отправка Login"
+                                                    try { client.send(Packet(10101, byteArrayOf(), 0)) }
+                                                    catch (t: Throwable) { networkStatus = "Ошибка отправки: ${t.message}" }
+                                                }
+                                            }
+                                            override fun onPacket(packet: Packet) {
+                                                scope.launch(Dispatchers.Main) {
+                                                    lastPacket = "ID ${packet.messageId} • ${packet.payload.size} байт • ver ${packet.version}"
+                                                    networkStatus = when (packet.messageId) {
+                                                        20104 -> "LoginOk получен"
+                                                        24101 -> "OwnHomeData получен"
+                                                        20103 -> "LoginFailed получен"
+                                                        else -> "Получен пакет ${packet.messageId}"
+                                                    }
+                                                }
+                                            }
+                                            override fun onDisconnected(cause: Throwable?) {
+                                                scope.launch(Dispatchers.Main) {
+                                                    if (cause != null) networkStatus = "Отключено: ${cause.message}" else networkStatus = "Отключено"
+                                                }
+                                            }
+                                        })
+                                    } catch (t: Throwable) { networkStatus = "Ошибка: ${t.message}" }
+                                }, modifier = Modifier.fillMaxWidth()) { Text("Подключиться и отправить Login") }
+                                OutlinedButton(onClick = { packetClient?.close(); packetClient = null; networkStatus = "Отключено" }, modifier = Modifier.fillMaxWidth()) { Text("Отключиться") }
+                                StatusLine("Статус", networkStatus)
+                                Text(lastPacket, color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
+                                Text("Поддержан сетевой формат сервера из текущего Rust-кода: 7-байтовый заголовок и RC4-поток. Игровые экраны и обработка OwnHomeData ещё не подключены.", color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -179,7 +228,6 @@ private fun StatusLine(label: String, value: String) {
 
 @Composable
 private fun ResourceDetails(resource: GameResource, close: () -> Unit) {
-    val context = LocalContext.current
     var header by remember(resource.relativePath) { mutableStateOf("Чтение файла…") }
     var playing by remember { mutableStateOf(false) }
     var player by remember { mutableStateOf<MediaPlayer?>(null) }

@@ -1,9 +1,65 @@
 package dev.nextdroider.oldestbrawl.protocol
-import java.io.*
+
+import java.io.EOFException
+import java.io.InputStream
+import java.io.OutputStream
+
 object PacketCodec {
- const val HEADER_SIZE=7; const val MAX_PAYLOAD_SIZE=0xFFFFFF
- fun encode(p:Packet):ByteArray { val o=ByteArray(HEADER_SIZE+p.payload.size); o[0]=(p.messageId ushr 8).toByte();o[1]=p.messageId.toByte();o[2]=(p.payload.size ushr 16).toByte();o[3]=(p.payload.size ushr 8).toByte();o[4]=p.payload.size.toByte();o[5]=(p.version ushr 8).toByte();o[6]=p.version.toByte();p.payload.copyInto(o,HEADER_SIZE);return o }
- fun read(i:InputStream):Packet? { val first=i.read();if(first<0)return null;val h=ByteArray(7);h[0]=first.toByte();readFully(i,h,1,6);val id=((h[0].toInt() and 255) shl 8) or (h[1].toInt() and 255);val n=((h[2].toInt() and 255) shl 16) or ((h[3].toInt() and 255) shl 8) or (h[4].toInt() and 255);val v=((h[5].toInt() and 255) shl 8) or (h[6].toInt() and 255);val b=ByteArray(n);readFully(i,b,0,n);return Packet(id,b,v) }
- fun write(o:OutputStream,p:Packet){o.write(encode(p));o.flush()}
- private fun readFully(i:InputStream,b:ByteArray,off:Int,len:Int){var p=off;while(p<off+len){val n=i.read(b,p,off+len-p);if(n<0)throw EOFException("Truncated packet");if(n>0)p+=n}}
+    const val HEADER_SIZE = 7
+    const val MAX_PAYLOAD_SIZE = 1024 * 1024
+
+    fun encode(packet: Packet): ByteArray {
+        require(packet.payload.size <= MAX_PAYLOAD_SIZE)
+        val out = ByteArray(HEADER_SIZE + packet.payload.size)
+        out[0] = (packet.messageId ushr 8).toByte()
+        out[1] = packet.messageId.toByte()
+        out[2] = (packet.payload.size ushr 16).toByte()
+        out[3] = (packet.payload.size ushr 8).toByte()
+        out[4] = packet.payload.size.toByte()
+        out[5] = (packet.version ushr 8).toByte()
+        out[6] = packet.version.toByte()
+        packet.payload.copyInto(out, HEADER_SIZE)
+        return out
+    }
+
+    fun read(input: InputStream): Packet? = read(input) { it }
+
+    fun read(input: InputStream, decrypt: (ByteArray) -> ByteArray): Packet? {
+        val first = input.read()
+        if (first < 0) return null
+        val header = ByteArray(HEADER_SIZE)
+        header[0] = first.toByte()
+        readFully(input, header, 1, HEADER_SIZE - 1)
+        val id = ((header[0].toInt() and 0xff) shl 8) or (header[1].toInt() and 0xff)
+        val length = ((header[2].toInt() and 0xff) shl 16) or
+            ((header[3].toInt() and 0xff) shl 8) or (header[4].toInt() and 0xff)
+        val version = ((header[5].toInt() and 0xff) shl 8) or (header[6].toInt() and 0xff)
+        require(length <= MAX_PAYLOAD_SIZE) { "Packet $id exceeds limit: $length bytes" }
+        val encrypted = ByteArray(length)
+        readFully(input, encrypted, 0, length)
+        return Packet(id, decrypt(encrypted), version)
+    }
+
+    fun write(output: OutputStream, packet: Packet) {
+        output.write(encode(packet))
+        output.flush()
+    }
+
+    fun write(output: OutputStream, packet: Packet, encrypt: (ByteArray) -> ByteArray) {
+        val headerAndPayload = encode(packet)
+        val encrypted = encrypt(packet.payload)
+        output.write(headerAndPayload, 0, HEADER_SIZE)
+        output.write(encrypted)
+        output.flush()
+    }
+
+    private fun readFully(input: InputStream, target: ByteArray, offset: Int, length: Int) {
+        var position = offset
+        val end = offset + length
+        while (position < end) {
+            val count = input.read(target, position, end - position)
+            if (count < 0) throw EOFException("Truncated packet")
+            if (count > 0) position += count
+        }
+    }
 }

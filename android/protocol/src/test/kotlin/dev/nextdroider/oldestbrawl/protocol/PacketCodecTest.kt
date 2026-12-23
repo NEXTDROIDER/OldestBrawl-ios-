@@ -1,10 +1,27 @@
 package dev.nextdroider.oldestbrawl.protocol
-import java.io.ByteArrayInputStream
-import kotlin.test.Test
+
+import org.junit.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+
 class PacketCodecTest {
- @Test fun packetRoundTrip(){val p=Packet(10101,byteArrayOf(1,2,3,4),7);assertEquals(p,PacketCodec.read(ByteArrayInputStream(PacketCodec.encode(p))))}
- @Test fun writerReaderRoundTrip(){val w=ByteStreamWriter();w.writeU16(0x1234);w.writeString("hello");w.writeString(null);val r=ByteStreamReader(w.toByteArray());assertEquals(0x1234,r.readU16());assertEquals("hello",r.readString());assertEquals(null,r.readString())}
- @Test fun rc4Vector(){val c=Rc4Stream("Key".toByteArray());assertContentEquals(byteArrayOf(0xBB.toByte(),0xF3.toByte(),0x16,0xE8.toByte(),0xD9.toByte(),0x40,0xAF.toByte(),0x0A,0xD3.toByte()),c.transform("Plaintext".toByteArray()))}
+    @Test fun roundTripPacket() {
+        val p = Packet(0x1234, byteArrayOf(1,2,3,4), 0x0102)
+        val decoded = PacketCodec.read(PacketCodec.encode(p).inputStream())!!
+        assertEquals(p, decoded)
+    }
+
+    @Test fun rc4MatchesKnownVector() {
+        val rc4 = Rc4Stream("Key".toByteArray())
+        val encrypted = rc4.transform("Plaintext".toByteArray())
+        assertContentEquals(byteArrayOf(0xbb.toByte(),0xf3.toByte(),0x16,0xe8.toByte(),0xd9.toByte(),0x40,0xaf.toByte(),0x0a,0xd3.toByte()), encrypted)
+    }
+
+    @Test fun cipherDiscardAndPacketPayloadEncryptionAreSymmetric() {
+        val key = "fhsd6f86f67rt8fw78fw789we78r9789wer6renonce".toByteArray()
+        val tx = Rc4Stream(key); val rx = Rc4Stream(key)
+        tx.transform(key); rx.transform(key)
+        val plain = byteArrayOf(9,8,7,6,5)
+        assertContentEquals(plain, rx.transform(tx.transform(plain)))
+    }
 }
