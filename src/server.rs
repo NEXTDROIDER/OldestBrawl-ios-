@@ -9,6 +9,7 @@ use crate::{
     config::Settings,
     crypto::rc4::Rc4,
     protocol::{PacketHeader, HEADER_SIZE, MAX_PACKET_SIZE},
+    messages::server::{login_ok, own_home_data, keep_alive_ok, OutgoingPacket},
 };
 
 const RC4_KEY: &[u8] = b"fhsd6f86f67rt8fw78fw789we78r9789wer6renonce";
@@ -58,16 +59,18 @@ async fn handle_client(mut stream: TcpStream) -> Result<()> {
 
         match header.id {
             10101 => {
-                // Login parsing and the v1.1714 LoginOk/OwnHomeData payloads are
-                // implemented in the next migration stage. Do not send guessed data.
-                warn!("Login packet received; v1.1714 login response is not yet ported");
+                // The legacy v1.1714 handler does not decode login fields yet.
+                // Preserve its response order and exact static payloads.
+                warn!("Login received; using the legacy v1.1714 bootstrap response");
+                send_outgoing(&mut stream, &mut outbound, login_ok()).await?;
+                send_outgoing(&mut stream, &mut outbound, own_home_data()?).await?;
             }
             10108 => {
-                let response = Vec::<u8>::new();
-                send_packet(&mut stream, &mut outbound, 20108, 0, &response).await?;
+                send_outgoing(&mut stream, &mut outbound, keep_alive_ok()).await?;
             }
             14109 => {
-                debug!("GoHomeFromOffline received");
+                debug!("GoHomeFromOffline received; sending OwnHomeData");
+                send_outgoing(&mut stream, &mut outbound, own_home_data()?).await?;
             }
             other => debug!(packet_id = other, "Unhandled client packet"),
         }
@@ -76,15 +79,13 @@ async fn handle_client(mut stream: TcpStream) -> Result<()> {
     }
 }
 
-async fn send_packet(
+async fn send_outgoing(
     stream: &mut TcpStream,
     cipher: &mut Rc4,
-    id: u16,
-    version: u16,
-    payload: &[u8],
+    packet: OutgoingPacket,
 ) -> Result<()> {
-    let header = PacketHeader::encode(id, payload.len(), version)?;
-    let encrypted = cipher.apply(payload);
+    let header = PacketHeader::encode(packet.id, packet.payload.len(), packet.version)?;
+    let encrypted = cipher.apply(&packet.payload);
     stream.write_all(&header).await?;
     stream.write_all(&encrypted).await?;
     stream.flush().await?;
