@@ -57,7 +57,9 @@ mod tests {
     fn run_inline_for_test(code: &str) -> Result<String> {
         let mut context = JsContext::default();
         let value = context.eval(Source::from_bytes(code))
-            .map_err(|e| anyhow::anyhow!("{e}"))?;
-        Ok(value.to_string(&mut context)?.to_std_string_escaped())
+            .map_err(|e| anyhow::anyhow!("JavaScript eval failed: {e}"))?;
+        let result = value.to_string(&mut context)
+            .map_err(|e| anyhow::anyhow!("JavaScript result conversion failed: {e}"))?;
+        Ok(result.to_std_string_escaped())
     }
 }
