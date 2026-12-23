@@ -1,14 +1,16 @@
 # OldestBrawl
 
-Rust-first server targeting **Brawl Stars v1.1714 (iOS)**, with an optional JavaScript tools layer for niche offline data tasks.
+Rust-first server targeting **Brawl Stars v1.1714 (iOS)**, with an embedded JavaScript runtime and JSON data format.
 
 ## Architecture
 
-- **Rust** owns TCP networking, packet framing, encryption, game messages, player state, configuration and the server runtime.
-- **JSON** is the configuration and data format. Rust reads settings and player profiles with `serde_json`.
-- **JavaScript (Node.js 20+), optional** handles offline helper tasks that are convenient to script, starting with CSV import. JavaScript is not used for live packet handling.
+- **Rust** owns TCP networking, packet framing, encryption, game messages, player state, configuration and server runtime.
+- **Embedded JavaScript** runs through the Boa engine compiled into the Rust executable. No Node.js, npm or external JS runtime is required.
+- **JSON** is used for configuration, player profiles and structured data.
 
 ## Build and run
+
+Requires only the stable Rust toolchain.
 
 ```sh
 cargo check --all-targets
@@ -16,17 +18,33 @@ cargo test --all-targets
 cargo run --release
 ```
 
-## JavaScript CSV helper
+## JavaScript runner
 
-Node.js 20+ is required only for CSV conversion.
+Execute a JS file in the embedded Boa runtime:
 
 ```sh
-cargo run -- csv-to-json players.csv
+cargo run -- js scripts/example.js
+```
+
+The runner exposes `globalThis.inputText`. When an input file is supplied, its UTF-8 contents are available there:
+
+```sh
+cargo run -- js scripts/csv.js players.csv
+cargo run -- js scripts/csv.js players.csv players.json
+```
+
+CSV shortcut:
+
+```sh
 cargo run -- csv-to-json players.csv players.json
 ```
 
-The CSV parser supports quoted fields, escaped quotes, commas/newlines inside quoted fields, CRLF and UTF-8 BOM. Imported values remain strings; Rust domain code should perform any game-specific type validation.
+Node.js is not required. The embedded engine is built into the application by Cargo.
+
+## CI
+
+GitHub Actions checks, tests and builds on both `ubuntu-latest` and `windows-latest`, including manual `workflow_dispatch`.
 
 ## Compatibility
 
-The Rust server currently implements selected v1.1714 protocol messages. Full iOS client compatibility is not verified: LoginMessage field decoding and RC4/packet-boundary validation against captured client traffic remain unfinished.
+Full v1.1714 iOS client compatibility is not yet verified. LoginMessage field decoding and RC4/packet-boundary validation against captured client traffic remain unfinished.
