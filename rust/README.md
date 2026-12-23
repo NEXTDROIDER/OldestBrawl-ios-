@@ -14,7 +14,7 @@ cargo test
 cargo run --release
 ```
 
-The server reads `Settings.json` from the working directory and defaults to TCP port 9339. Player profiles are stored locally under `data/players/`, one JSON file per account ID; this directory is excluded from Git. Set `Maintenance` to `true` in `Settings.json` and restart the server to reject new connections during maintenance. The current protocol sources do not define a verified maintenance-screen response, so this mode closes new connections rather than pretending to show the game's built-in maintenance dialog.
+The server reads `Settings.json` from the working directory and defaults to TCP port 9339. Player profiles are stored locally under `data/players/`, one JSON file per account ID; this directory is excluded from Git. Set `Maintenance` to `true` in `Settings.json` and restart the server to return the v1.1714 `LoginFailed` packet (ID `20103`, error code `10` = maintenance) after a client sends its Login packet. This is intended to display the game's built-in maintenance screen; the client still needs to be tested against the server to confirm the complete UI behavior.
 
 ## Migration status
 
