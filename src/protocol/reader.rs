@@ -93,7 +93,8 @@ mod tests {
 
     #[test]
     fn nullable_string_uses_u32_max() {
-        let mut reader = Reader::new(&u32::MAX.to_be_bytes());
+        let encoded_length = u32::MAX.to_be_bytes();
+        let mut reader = Reader::new(&encoded_length);
         assert_eq!(reader.string().unwrap(), None);
     }
 
