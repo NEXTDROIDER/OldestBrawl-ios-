@@ -3,6 +3,7 @@ mod messages;
 mod crypto;
 mod protocol;
 mod server;
+mod player;
 
 use anyhow::Result;
 use tracing::info;
