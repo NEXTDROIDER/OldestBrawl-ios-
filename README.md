@@ -1,15 +1,14 @@
 # OldestBrawl
 
-Rust server targeting **Brawl Stars v1.1714 (iOS)**.
+Rust-first server targeting **Brawl Stars v1.1714 (iOS)**, with an optional JavaScript tools layer for niche offline data tasks.
 
-The repository's runtime and protocol implementation are Rust-only. Legacy Python source files have been removed from `main`.
+## Architecture
 
-## Requirements
+- **Rust** owns TCP networking, packet framing, encryption, game messages, player state, configuration and the server runtime.
+- **JSON** is the configuration and data format. Rust reads settings and player profiles with `serde_json`.
+- **JavaScript (Node.js 20+), optional** handles offline helper tasks that are convenient to script, starting with CSV import. JavaScript is not used for live packet handling.
 
-- Rust stable toolchain
-- Cargo
-
-## Build, test and run
+## Build and run
 
 ```sh
 cargo check --all-targets
@@ -17,22 +16,17 @@ cargo test --all-targets
 cargo run --release
 ```
 
-The server reads `Settings.json` from the working directory and listens on TCP port `9339` by default.
+## JavaScript CSV helper
 
-## Current implementation
+Node.js 20+ is required only for CSV conversion.
 
-- Tokio TCP listener and per-client tasks
-- 7-byte packet header (2-byte message ID, 3-byte payload length, 2-byte version)
-- Stateful RC4 stream handling
-- Binary reader/writer primitives, including standard and RR varints
-- v1.1714 LoginOk, LoginFailed maintenance response, KeepAliveOk and OwnHomeData packet builders
-- JSON player-profile storage
+```sh
+cargo run -- csv-to-json players.csv
+cargo run -- csv-to-json players.csv players.json
+```
 
-## Compatibility status
+The CSV parser supports quoted fields, escaped quotes, commas/newlines inside quoted fields, CRLF and UTF-8 BOM. Imported values remain strings; Rust domain code should perform any game-specific type validation.
 
-This is a Rust migration, not a claim of complete verified client compatibility. LoginMessage fields are not yet decoded because the current project does not contain a verified v1.1714 field map. The server's RC4 setup and packet flow also need validation against captured client traffic. See [rust/README.md](rust/README.md) for the porting checklist.
+## Compatibility
 
-## Credits
-
-- [GL.Servers.Logs](https://github.com/kitenokgene/GL.Servers)
-- [PyRoyale](https://github.com/zzvertigo/pyroyale)
+The Rust server currently implements selected v1.1714 protocol messages. Full iOS client compatibility is not verified: LoginMessage field decoding and RC4/packet-boundary validation against captured client traffic remain unfinished.
