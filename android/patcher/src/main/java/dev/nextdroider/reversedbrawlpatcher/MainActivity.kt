@@ -25,7 +25,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var oldIp: EditText
     private lateinit var newIp: EditText
-    private lateinit var port: EditText
+    private lateinit var oldPort: EditText\n    private lateinit var port: EditText
     private lateinit var lists: LinearLayout
     private lateinit var patchButton: Button
 
@@ -59,7 +59,7 @@ class MainActivity : Activity() {
             status.text = "Патчинг…"
             executor.execute {
                 try {
-                    val result = PatcherEngine.patch(contentResolver, input, uri, oldIp.text.toString().trim(), newIp.text.toString().trim(), port.text.toString().trim(), selectedText, selectedLibs)
+                    val result = PatcherEngine.patch(contentResolver, input, uri, oldIp.text.toString().trim(), newIp.text.toString().trim(), oldPort.text.toString().trim(), port.text.toString().trim(), selectedText, selectedLibs)
                     runOnUiThread {
                         status.text = "Готово: изменено конфигов ${result.changedFiles}, удалено .so ${result.removedLibraries}. APK перепакован, но НЕ подписан."
                         patchButton.isEnabled = true
