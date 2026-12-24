@@ -1,6 +1,6 @@
 package dev.nextdroider.reversedbrawlpatcher
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
@@ -16,7 +16,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private val executor = Executors.newSingleThreadExecutor()
     private var source: Uri? = null
     private var scan: PatcherEngine.Scan? = null
