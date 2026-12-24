@@ -61,7 +61,7 @@ private fun OldestBrawlApp() {
     var port by remember { mutableStateOf("9339") }
     var networkStatus by remember { mutableStateOf("Отключено") }
     var lastPacket by remember { mutableStateOf("Пакеты не получены") }
-    var packetClient by remember { mutableStateOf<PacketClient?>(null) }
+    var packetClient by remember { mutableStateOf<OnlineGameClient?>(null) }
 
     DisposableEffect(Unit) { onDispose { packetClient?.close() } }
 
@@ -81,6 +81,13 @@ private fun OldestBrawlApp() {
                     progress = "Импорт не завершён"
                 } finally { busy = false }
             }
+        }
+    }
+
+    LaunchedEffect(host, port) {
+        val selectedPort = port.toIntOrNull()
+        if (selectedPort != null && selectedPort in 1..65535 && host.isNotBlank()) {
+            try { packetClient?.updateEndpoint(host, selectedPort) } catch (_: Throwable) { }
         }
     }
 
@@ -204,7 +211,7 @@ private fun OldestBrawlApp() {
                                 OutlinedTextField(value = port, onValueChange = { port = it.filter(Char::isDigit).take(5) }, label = { Text("TCP port") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.fillMaxWidth())
                                 Button(onClick = {
                                     packetClient?.close()
-                                    val client = PacketClient()
+                                    val client = OnlineGameClient()
                                     packetClient = client
                                     networkStatus = "Подключение…"
                                     lastPacket = "Ожидание ответа сервера"
