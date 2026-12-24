@@ -171,7 +171,10 @@ private fun OldestBrawlApp() {
                                 Text(if (imported) "${resources.size} файлов доступны из внутреннего хранилища." else "Текущая сборка пока не содержит встроенного набора ресурсов. Импортируй поддерживаемый пакет ресурсов, чтобы продолжить.", color = Color.LightGray)
                                 StatusLine("Сервер", "не используется")
                                 StatusLine("Ресурсы", if (imported) "готовы" else "не установлены")
-                                StatusLine("Игровой движок", "требует подключения native runtime")
+                                val nativeInfo = NativeRuntimeInspector.inspect(context)
+                                StatusLine("libg.so", if (nativeInfo.enginePresent) "найдена" else "не найдена")
+                                StatusLine("ABI процесса", nativeInfo.processAbi)
+                                Text(nativeInfo.detail, color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
                                 Button(onClick = { page = if (imported) "resources" else "home" }, modifier = Modifier.fillMaxWidth()) { Text(if (imported) "Открыть локальные ресурсы" else "Перейти к установке ресурсов") }
                             }
                         }
