@@ -29,10 +29,10 @@ jobs:
           gradle-version: "8.9"
       - name: Build debug APK
         working-directory: android
-        run: gradle --no-daemon :app:assembleDebug :protocol:test
+        run: gradle --no-daemon :app:assembleDebug :patcher:assembleDebug :protocol:test
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: oldestbrawl-android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: reversed-brawl-patcher-and-client
+          path: |\n            android/app/build/outputs/apk/debug/app-debug.apk\n            android/patcher/build/outputs/apk/debug/patcher-debug.apk
           if-no-files-found: error
