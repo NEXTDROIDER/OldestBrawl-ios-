@@ -22,7 +22,8 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var oldIp: EditText
     private lateinit var newIp: EditText
-    private lateinit var oldPort: EditText\n    private lateinit var port: EditText
+    private lateinit var oldPort: EditText
+    private lateinit var port: EditText
     private lateinit var lists: LinearLayout
     private lateinit var patchButton: Button
 
@@ -95,7 +96,10 @@ class MainActivity : Activity() {
         content.addView(label("Новый IP сервера"))
         newIp = field("Например, 192.168.1.50")
         content.addView(newIp)
-        content.addView(label("Порт сервера"))
+        content.addView(label("Старый порт"))
+        oldPort = field("9339", "9339")
+        content.addView(oldPort)
+        content.addView(label("Новый порт сервера"))
         port = field("9339", "9339")
         content.addView(port)
         content.addView(label("КОНФИГУРАЦИИ — выбери файлы для замены IP"))
