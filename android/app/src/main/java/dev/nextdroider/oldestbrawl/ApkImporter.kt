@@ -105,6 +105,7 @@ internal object ApkImporter {
             if (!assetRoot.isDirectory || assetRoot.listFiles().isNullOrEmpty()) {
                 error("В APK не найден каталог assets/")
             }
+            File(staging, ".android-apk-imported").writeText("OldestBrawl Android APK resources\\n")
             onProgress("Установка ресурсов и native-библиотек…", 0.95f)
             if (destination.exists() && !destination.renameTo(backup)) {
                 error("Не удалось сохранить предыдущую установку")
