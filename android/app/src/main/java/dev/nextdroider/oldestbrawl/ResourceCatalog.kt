@@ -18,7 +18,7 @@ internal object ResourceCatalog {
 
     fun isInstalled(context: Context): Boolean {
         val root = File(context.filesDir, "game")
-        return root.isDirectory && (root.listFiles()?.isNotEmpty() == true)
+        return root.isDirectory && File(root, ".android-apk-imported").isFile
     }
 
     fun scan(context: Context): List<GameResource> {
