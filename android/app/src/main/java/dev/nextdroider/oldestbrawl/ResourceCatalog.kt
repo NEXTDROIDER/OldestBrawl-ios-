@@ -13,6 +13,17 @@ internal data class GameResource(val file: File, val relativePath: String) {
     val size: Long get() = file.length()
 }
 
+internal data class ResourceAudit(
+    val totalFiles: Int,
+    val totalBytes: Long,
+    val countsByExtension: Map<String, Int>,
+    val requiredDirectories: Map<String, Int>,
+    val missingDirectories: List<String>,
+    val scwFiles: Int,
+    val csvFiles: Int,
+    val pvrFiles: Int
+)
+
 internal object ResourceCatalog {
     private val supported = setOf("scw","sc","pvr","csv","png","jpg","jpeg","webp","wav","m4a","mp3","ogg","fnt","otf","ttf","fsh","vsh","json","xml","bin")
 
@@ -37,6 +48,26 @@ internal object ResourceCatalog {
             }
         }
         return result.sortedBy { it.relativePath.lowercase(Locale.ROOT) }
+    }
+
+    fun audit(context: Context): ResourceAudit {
+        val root = File(context.filesDir, "game/assets")
+        val files = scan(context).filter { it.relativePath.startsWith("assets/") }
+        val counts = files.groupingBy { it.extension.ifBlank { "(без расширения)" } }.eachCount().toSortedMap()
+        val required = listOf("sc3d", "csv_logic", "sc").associateWith { name ->
+            val dir = File(root, name)
+            if (dir.isDirectory) dir.walkTopDown().count { it.isFile } else 0
+        }
+        return ResourceAudit(
+            totalFiles = files.size,
+            totalBytes = files.sumOf { it.size },
+            countsByExtension = counts,
+            requiredDirectories = required,
+            missingDirectories = required.filterValues { it == 0 }.keys.toList(),
+            scwFiles = counts["scw"] ?: 0,
+            csvFiles = counts["csv"] ?: 0,
+            pvrFiles = counts["pvr"] ?: 0
+        )
     }
 
     fun inspect(file: File): String {
