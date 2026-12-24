@@ -18,7 +18,7 @@ Native libraries are staged under `filesDir/game/native/`; they are not loaded y
 - Existing Kotlin / Jetpack Compose launcher retained
 - Offline / Online mode selection
 - Android APK and ZIP-wrapped APK importer
-- Local resource catalog and SCW/SC/PVR header inspection
+- Local resource catalog and PVR v3 header inspection\n- Read-only SCW/SC binary fingerprinting (hex, printable strings, aligned little-endian words; no guessed field semantics)
 - Separate `OfflineGameClient` and `OnlineGameClient` classes
 - Online endpoint changes trigger socket replacement and reconnect
 - 7-byte packet header and RC4 payload stream matching the current Rust server
