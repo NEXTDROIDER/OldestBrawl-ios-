@@ -13,10 +13,10 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
+import android.app.Activity
 import java.util.concurrent.Executors
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : Activity() {
     private val executor = Executors.newSingleThreadExecutor()
     private var source: Uri? = null
     private var scan: PatcherEngine.Scan? = null
