@@ -135,7 +135,7 @@ private fun OldestBrawlApp() {
                         Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(18.dp)) {
                             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(if (imported) "Ресурсы установлены" else "Первый запуск", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                                Text(if (imported) "Ресурсы находятся во внутреннем хранилище. IPA повторно выбирать не нужно." else "Выбери Android APK или ZIP с APK. Клиент извлечёт assets/ и native .so библиотеки.", color = Color.LightGray)
+                                Text(if (imported) "Ресурсы Android APK находятся во внутреннем хранилище. Повторный импорт не требуется." else "Выбери Android APK или ZIP с APK. Клиент извлечёт assets/ и native .so библиотеки.", color = Color.LightGray)
                                 if (busy) {
                                     LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
                                     Text(progress, color = green)
@@ -153,7 +153,7 @@ private fun OldestBrawlApp() {
                         Card(colors = CardDefaults.cardColors(containerColor = panel)) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Text("Состояние клиента", fontWeight = FontWeight.Bold)
-                                StatusLine("Импорт IPA", if (imported) "готов" else "ожидается")
+                                StatusLine("Импорт APK", if (imported) "готов" else "ожидается")
                                 StatusLine("Ресурсы", if (imported) "${resources.size} файлов" else "не установлены")
                                 StatusLine("Локальное хранилище", "filesDir/game")
                                 StatusLine("Рендерер SC3D", "не реализован")
@@ -200,7 +200,7 @@ private fun OldestBrawlApp() {
                                 }
                             }
                         }
-                        if (!imported) Text("Сначала импортируй IPA на главной странице.", color = Color.LightGray)
+                        if (!imported) Text("Сначала импортируй Android APK на главной странице.", color = Color.LightGray)
                     }
                     else -> {
                         Text("Сервер", style = MaterialTheme.typography.headlineMedium)
