@@ -78,11 +78,8 @@ internal object ResourceCatalog {
                 raf.readFully(bytes)
                 val hex = bytes.take(32).joinToString(" ") { "%02X".format(it) }
                 when (file.extension.lowercase(Locale.ROOT)) {
-                    "scw" -> {
-                        val ascii = bytes.take(4).map { it.toInt().toChar() }.joinToString("")
-                        "SCW header: ${ascii.ifBlank { "нет ASCII-сигнатуры" }}\nHex: $hex\nРазмер: ${raf.length()} байт. Формат геометрии пока не декодируется."
-                    }
-                    "sc" -> "SC binary resource\nHex: $hex\nРазмер: ${raf.length()} байт. Структура контейнера пока не подтверждена."
+                    "scw" -> AssetFormatAnalyzer.inspectScw(file)
+                    "sc" -> AssetFormatAnalyzer.inspectSc(file)
                     "pvr" -> inspectPvr(raf, bytes, hex)
                     "csv" -> {
                         raf.seek(0)
