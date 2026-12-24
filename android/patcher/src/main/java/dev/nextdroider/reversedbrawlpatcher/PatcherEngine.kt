@@ -31,7 +31,7 @@ internal object PatcherEngine {
                     if (name.startsWith("lib/") && name.endsWith(".so", true)) libs += name
                     val ext = name.substringAfterLast('.', "").lowercase()
                     if (ext in textExtensions && e.size in 0..MAX_TEXT_ENTRY.toLong()) {
-                        val bytes = zip.readNBytes(MAX_TEXT_ENTRY + 1)
+                        val bytes = readBounded(zip, MAX_TEXT_ENTRY + 1)
                         if (bytes.size <= MAX_TEXT_ENTRY && looksLikeText(bytes)) text += name
                     }
                     zip.closeEntry()
@@ -54,7 +54,7 @@ internal object PatcherEngine {
     ): Result {
         require(validIpv4(oldIp)) { "Старый IP должен быть IPv4" }
         require(validIpv4(newIp)) { "Новый IP должен быть IPv4" }
-        require(port.toIntOrNull() in 1..65535) { "Порт должен быть от 1 до 65535" }
+        val portValue = port.toIntOrNull()\n        require(portValue != null && portValue in 1..65535) { "Порт должен быть от 1 до 65535" }
         require(textFiles.none { safeName(it) == null } && removeLibraries.none { safeName(it) == null }) { "Некорректный путь" }
         var changed = 0
         var removed = 0
@@ -107,7 +107,7 @@ internal object PatcherEngine {
         return name
     }
 
-    private fun looksLikeText(bytes: ByteArray): Boolean {
+    private fun readBounded(input: java.io.InputStream, limit: Int): ByteArray {\n        val out = java.io.ByteArrayOutputStream()\n        val buffer = ByteArray(8192)\n        while (out.size() <= limit) {\n            val read = input.read(buffer, 0, minOf(buffer.size, limit + 1 - out.size()))\n            if (read < 0) break\n            out.write(buffer, 0, read)\n        }\n        return out.toByteArray()\n    }\n\n    private fun looksLikeText(bytes: ByteArray): Boolean {
         if (bytes.any { it == 0.toByte() }) return false
         val sample = bytes.take(4096)
         if (sample.isEmpty()) return true
