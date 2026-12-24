@@ -95,7 +95,7 @@ private fun OldestBrawlApp() {
     MaterialTheme(colorScheme = darkColorScheme(primary = green, background = bg, surface = panel, onSurface = Color.White)) {
         Scaffold(containerColor = bg, bottomBar = {
             NavigationBar(containerColor = panel) {
-                listOf("home" to "Главная", "resources" to "Ресурсы", "server" to "Сервер").forEach { (id, title) ->
+                listOf("home" to "Главная", "offline" to "Оффлайн", "resources" to "Ресурсы", "server" to "Онлайн").forEach { (id, title) ->
                     NavigationBarItem(selected = page == id, onClick = { page = id }, icon = { Text(when(id) { "home" -> "⌂"; "resources" -> "▦"; else -> "⇄" }) }, label = { Text(title) })
                 }
             }
@@ -106,7 +106,24 @@ private fun OldestBrawlApp() {
                 when (page) {
                     "home" -> {
                         Text("Brawl Stars 1.1714", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text("Android client • local resource runtime", color = Color.LightGray)
+                        Text("Android client • два режима игры", color = Color.LightGray)
+                        Spacer(Modifier.height(12.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Card(Modifier.weight(1f).clickable { page = "offline" }, colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(16.dp)) {
+                                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("OFFLINE", color = green, fontWeight = FontWeight.Black)
+                                    Text("Локальный режим", fontWeight = FontWeight.Bold)
+                                    Text("Без сервера", color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                            Card(Modifier.weight(1f).clickable { page = "server" }, colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(16.dp)) {
+                                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("ONLINE", color = green, fontWeight = FontWeight.Black)
+                                    Text("Сетевой режим", fontWeight = FontWeight.Bold)
+                                    Text("Rust TCP server", color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                        }
                         Spacer(Modifier.height(16.dp))
                         Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(18.dp)) {
                             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -134,6 +151,21 @@ private fun OldestBrawlApp() {
                                 StatusLine("Локальное хранилище", "filesDir/game")
                                 StatusLine("Рендерер SC3D", "не реализован")
                                 StatusLine("Сервер", networkStatus)
+                            }
+                        }
+                    }
+                    "offline" -> {
+                        Text("Оффлайн режим", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text("Игра без подключения к серверу", color = Color.LightGray)
+                        Spacer(Modifier.height(12.dp))
+                        Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(16.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(if (imported) "Локальные ресурсы найдены" else "Сначала установи ресурсы", fontWeight = FontWeight.Bold)
+                                Text(if (imported) "${resources.size} файлов доступны из внутреннего хранилища." else "Текущая сборка пока не содержит встроенного набора ресурсов. Импортируй поддерживаемый пакет ресурсов, чтобы продолжить.", color = Color.LightGray)
+                                StatusLine("Сервер", "не используется")
+                                StatusLine("Ресурсы", if (imported) "готовы" else "не установлены")
+                                StatusLine("Игровой движок", "требует подключения native runtime")
+                                Button(onClick = { page = if (imported) "resources" else "home" }, modifier = Modifier.fillMaxWidth()) { Text(if (imported) "Открыть локальные ресурсы" else "Перейти к установке ресурсов") }
                             }
                         }
                     }
