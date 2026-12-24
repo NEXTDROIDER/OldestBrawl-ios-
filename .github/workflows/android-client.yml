@@ -1,4 +1,4 @@
-name: Android client
+name: Reversed Brawl Patcher
 on:
   workflow_dispatch:
   push:
@@ -12,7 +12,7 @@ on:
       - ".github/workflows/android-client.yml"
 
 concurrency:
-  group: android-client-${{ github.ref }}
+  group: reversed-brawl-patcher-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -27,14 +27,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build debug APK
+      - name: Build patcher APK
         working-directory: android
-        run: gradle --no-daemon :app:assembleDebug :patcher:assembleDebug :protocol:test
-      - name: Upload APK
+        run: gradle --no-daemon :patcher:assembleDebug
+      - name: Upload patcher APK
         uses: actions/upload-artifact@v4
         with:
-          name: reversed-brawl-patcher-and-client
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/patcher/build/outputs/apk/debug/patcher-debug.apk
+          name: reversed-brawl-patcher
+          path: android/patcher/build/outputs/apk/debug/patcher-debug.apk
           if-no-files-found: error
