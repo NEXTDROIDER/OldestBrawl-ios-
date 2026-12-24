@@ -31,7 +31,7 @@ class MainActivity : Activity() {
     private lateinit var patchButton: Button
     private lateinit var downloadButton: Button
 
-    private val apkUrl = "https://dl.allbrawls.net/download?token=1ZmNh5UPBsLPwhuL2mQOGmyIbX-LRbQuLIHgdzjj7E_oP0kbeiY5TAC5uPBo9Zaxa0dzTUj0qilR-PS2G_yJpWdfE2R3xWQkRBbUGHxDZLBqjj00SfqIu8jGgIfyeaQ0gqRjAvsMV-xGiS6y79PfrsPPai_l7BFy4U1aIkRByIWpIxFM876WVMU&ext=.apk"
+    private val apkUrl = "https://github.com/NEXTDROIDER/OldestBrawl-ios-/releases/download/Brawl/reversed-offline-arm32-2571.apk"
     private val offlineLibraries = setOf("libreversed.script.so", "libreversed.config.so", "libreversed.so")
 
     private val pickApk = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -64,7 +64,7 @@ class MainActivity : Activity() {
     private fun downloadOriginal() {
         downloadButton.isEnabled = false
         patchButton.isEnabled = false
-        status.text = "Скачиваю APK с allbrawls.net…"
+        status.text = "Скачиваю APK из GitHub Releases…"
         executor.execute {
             var connection: HttpURLConnection? = null
             try {
@@ -76,8 +76,8 @@ class MainActivity : Activity() {
                     setRequestProperty("User-Agent", "ReversedBrawlPatcher/1.0")
                 }
                 val code = connection.responseCode
-                require(code in 200..299) { "Сервер вернул HTTP $code" }
-                val file = File(cacheDir, "allbrawls-source.apk")
+                require(code in 200..299) { "GitHub вернул HTTP $code — проверь, что Release asset опубликован" }
+                val file = File(cacheDir, "reversed-offline-arm32-2571.apk")
                 connection.inputStream.use { input ->
                     file.outputStream().use { output ->
                         val buffer = ByteArray(64 * 1024)
@@ -131,11 +131,11 @@ class MainActivity : Activity() {
         fun label(value: String, size: Float = 15f) = TextView(this).apply { text = value; textSize = size; setTextColor(0xffffffff.toInt()); setPadding(0, 12, 0, 8) }
         fun field(hintText: String, value: String = "") = EditText(this).apply { hint = hintText; setSingleLine(true); setText(value); setTextColor(0xffffffff.toInt()); setHintTextColor(0xffaab2c0.toInt()); setPadding(14, 10, 14, 10) }
         content.addView(label("REVERSED BRAWL PATCHER", 22f))
-        content.addView(label("Скачивает нужный AllBrawls APK и готовит его к патчингу."))
-        downloadButton = Button(this).apply { text = "СКАЧАТЬ ИМЕННО ЭТОТ APK"; setOnClickListener { downloadOriginal() } }
+        content.addView(label("Скачивает reversed-offline-arm32-2571.apk из GitHub Releases и готовит его к патчингу."))
+        downloadButton = Button(this).apply { text = "СКАЧАТЬ APK ИЗ GITHUB"; setOnClickListener { downloadOriginal() } }
         content.addView(downloadButton)
         content.addView(Button(this).apply { text = "ИЛИ ВЫБРАТЬ APK ВРУЧНУЮ"; setOnClickListener { pickApk.launch(arrayOf("application/vnd.android.package-archive", "application/zip", "application/octet-stream")) } })
-        status = label("Нажми «Скачать»")
+        status = label("Нажми «Скачать APK из GitHub»")
         content.addView(status)
         content.addView(label("Старый IP (если знаешь)")); oldIp = field("Например, 192.168.1.10"); content.addView(oldIp)
         content.addView(label("Новый IP сервера")); newIp = field("Например, 192.168.1.50"); content.addView(newIp)
