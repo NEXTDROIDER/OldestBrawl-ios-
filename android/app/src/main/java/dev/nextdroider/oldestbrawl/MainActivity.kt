@@ -175,6 +175,17 @@ private fun OldestBrawlApp() {
                                 StatusLine("libg.so", if (nativeInfo.enginePresent) "найдена" else "не найдена")
                                 StatusLine("ABI процесса", nativeInfo.processAbi)
                                 Text(nativeInfo.detail, color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
+                                if (nativeInfo.libraries.isNotEmpty()) {
+                                    Text("Проверка ELF-библиотек", fontWeight = FontWeight.Bold)
+                                    nativeInfo.libraries.forEach { lib ->
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text("${lib.abiFolder}/${lib.file}", color = Color.LightGray, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                                            Text(if (lib.matchesFolder) "${lib.machineName} ✓" else "${lib.machineName} ✕", color = if (lib.matchesFolder) green else Color(0xFFFF7777), style = MaterialTheme.typography.bodySmall)
+                                        }
+                                    }
+                                } else {
+                                    Text("ELF-библиотеки не найдены или имеют некорректный заголовок.", color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
+                                }
                                 Button(onClick = { page = if (imported) "resources" else "home" }, modifier = Modifier.fillMaxWidth()) { Text(if (imported) "Открыть локальные ресурсы" else "Перейти к установке ресурсов") }
                             }
                         }
