@@ -165,6 +165,7 @@ private fun OldestBrawlApp() {
                         Text("Оффлайн режим", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                         Text("Игра без подключения к серверу", color = Color.LightGray)
                         Spacer(Modifier.height(12.dp))
+                        val audit = remember(imported, resources.size) { ResourceCatalog.audit(context) }
                         Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(16.dp)) {
                             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(if (imported) "Локальные ресурсы найдены" else "Сначала установи ресурсы", fontWeight = FontWeight.Bold)
@@ -175,6 +176,20 @@ private fun OldestBrawlApp() {
                                 StatusLine("libg.so", if (nativeInfo.enginePresent) "найдена" else "не найдена")
                                 StatusLine("ABI процесса", nativeInfo.processAbi)
                                 Text(nativeInfo.detail, color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
+                                Divider(color = Color.DarkGray)
+                                Text("Аудит игровых ресурсов", fontWeight = FontWeight.Bold)
+                                StatusLine("SCW модели", audit.scwFiles.toString())
+                                StatusLine("CSV логика", audit.csvFiles.toString())
+                                StatusLine("PVR текстуры", audit.pvrFiles.toString())
+                                StatusLine("Общий объём", formatBytes(audit.totalBytes))
+                                audit.requiredDirectories.forEach { (name, count) ->
+                                    StatusLine("assets/$name", if (count > 0) "$count файлов" else "не найден")
+                                }
+                                if (audit.missingDirectories.isNotEmpty()) {
+                                    Text("Не найдены/пусты: ${audit.missingDirectories.joinToString()}", color = Color(0xFFFFB36B), style = MaterialTheme.typography.bodySmall)
+                                } else {
+                                    Text("Основные каталоги ресурсов присутствуют.", color = green, style = MaterialTheme.typography.bodySmall)
+                                }
                                 if (nativeInfo.libraries.isNotEmpty()) {
                                     Text("Проверка ELF-библиотек", fontWeight = FontWeight.Bold)
                                     nativeInfo.libraries.forEach { lib ->
