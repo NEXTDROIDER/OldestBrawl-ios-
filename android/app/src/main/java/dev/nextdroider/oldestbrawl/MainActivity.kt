@@ -48,7 +48,7 @@ private fun OldestBrawlApp() {
     val scope = rememberCoroutineScope()
     var imported by remember { mutableStateOf(ResourceCatalog.isInstalled(context)) }
     var busy by remember { mutableStateOf(false) }
-    var progress by remember { mutableStateOf("Ожидание IPA") }
+    var progress by remember { mutableStateOf("Ожидание APK") }
     var fraction by remember { mutableFloatStateOf(0f) }
     var result by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -70,9 +70,9 @@ private fun OldestBrawlApp() {
             busy = true; error = null; result = null; fraction = 0f
             scope.launch {
                 try {
-                    val report = IpaImporter.import(context, uri) { message, value -> progress = message; fraction = value }
+                    val report = ApkImporter.import(context, uri) { message, value -> progress = message; fraction = value }
                     imported = true
-                    result = "Импортировано ${report.files} файлов • ${formatBytes(report.bytes)}"
+                    result = "Импортировано ${report.files} записей • ${formatBytes(report.bytes)} • native .so: ${report.nativeLibraries}"
                     progress = "Готово"; fraction = 1f
                     page = "resources"
                     resources = ResourceCatalog.scan(context)
@@ -135,13 +135,13 @@ private fun OldestBrawlApp() {
                         Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(18.dp)) {
                             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Text(if (imported) "Ресурсы установлены" else "Первый запуск", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                                Text(if (imported) "Ресурсы находятся во внутреннем хранилище. IPA повторно выбирать не нужно." else "Выбери IPA. Клиент извлечёт Payload/Brawl Stars.app/res автоматически.", color = Color.LightGray)
+                                Text(if (imported) "Ресурсы находятся во внутреннем хранилище. IPA повторно выбирать не нужно." else "Выбери Android APK или ZIP с APK. Клиент извлечёт assets/ и native .so библиотеки.", color = Color.LightGray)
                                 if (busy) {
                                     LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
                                     Text(progress, color = green)
                                 } else {
-                                    Button(onClick = { picker.launch(arrayOf("application/octet-stream", "application/zip", "*/*")) }, modifier = Modifier.fillMaxWidth()) {
-                                        Text(if (imported) "Импортировать IPA заново" else "Выбрать IPA")
+                                    Button(onClick = { picker.launch(arrayOf("application/vnd.android.package-archive", "application/zip", "application/octet-stream", "*/*")) }, modifier = Modifier.fillMaxWidth()) {
+                                        Text(if (imported) "Импортировать APK заново" else "Выбрать APK / ZIP")
                                     }
                                 }
                                 result?.let { Text(it, color = green) }
