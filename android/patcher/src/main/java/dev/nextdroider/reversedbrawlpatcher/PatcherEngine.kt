@@ -79,7 +79,7 @@ internal object PatcherEngine {
                             if (entry.isDirectory) {
                                 out.putNextEntry(ZipEntry(if (name.endsWith('/')) name else "$name/"))
                                 out.closeEntry()
-                            } else if (name in removeLibraries) {
+                            } else if (name in removeLibraries || isOldSignature(name)) {
                                 removed++
                             } else {
                                 val data = zip.readBytes()
@@ -134,7 +134,7 @@ internal object PatcherEngine {
         return printable.toDouble() / sample.size >= 0.85
     }
 
-    private fun validIpv4(value: String): Boolean {
+    private fun isOldSignature(name: String): Boolean {\n        val upper = name.uppercase()\n        return upper.startsWith("META-INF/") && (upper.endsWith(".RSA") || upper.endsWith(".DSA") || upper.endsWith(".EC") || upper.endsWith(".SF") || upper == "META-INF/MANIFEST.MF")\n    }\n\n    private fun validIpv4(value: String): Boolean {
         val parts = value.split('.')
         return parts.size == 4 && parts.all { it.toIntOrNull()?.let { n -> n in 0..255 } == true }
     }
