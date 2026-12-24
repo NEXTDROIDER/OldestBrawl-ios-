@@ -54,7 +54,7 @@ internal object PatcherEngine {
     ): Result {
         require(validIpv4(oldIp)) { "Старый IP должен быть IPv4" }
         require(validIpv4(newIp)) { "Новый IP должен быть IPv4" }
-        val portValue = port.toIntOrNull()\n        require(portValue != null && portValue in 1..65535) { "Порт должен быть от 1 до 65535" }
+        val oldPortValue = oldPort.toIntOrNull()\n        require(oldPortValue != null && oldPortValue in 1..65535) { "Старый порт должен быть от 1 до 65535" }\n        val portValue = port.toIntOrNull()\n        require(portValue != null && portValue in 1..65535) { "Порт должен быть от 1 до 65535" }
         require(textFiles.none { safeName(it) == null } && removeLibraries.none { safeName(it) == null }) { "Некорректный путь" }
         var changed = 0
         var removed = 0
@@ -83,7 +83,7 @@ internal object PatcherEngine {
                             val ext = name.substringAfterLast('.', "").lowercase()
                             val patched = if (name in textFiles && ext in textExtensions && looksLikeText(data)) {
                                 val before = data.toString(Charsets.UTF_8)
-                                val after = before.replace(oldIp, newIp)
+                                val after = before.replace(oldIp, newIp).replace(oldPort, port)
                                 if (after != before) changed++
                                 after.toByteArray(Charsets.UTF_8)
                             } else data
